@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django · Grimoire of the Framework</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --void:#0a0710;
+  --void-2:#120c1c;
+  --panel:#160f22;
+  --panel-2:#1c1329;
+  --line: rgba(201,162,74,0.18);
+  --blood:#8c1f2e;
+  --blood-bright:#c9273b;
+  --gold:#c9a24b;
+  --gold-bright:#e8c876;
+  --ink:#efe4d0;
+  --ink-dim:#a99a8c;
+  --violet:#3a2a52;
+  --ok:#5c8a6a;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -5%, rgba(140,31,46,0.28), transparent 60%),
+    radial-gradient(ellipse 700px 600px at 105% 10%, rgba(58,42,82,0.35), transparent 55%),
+    radial-gradient(ellipse 1200px 800px at 50% 100%, rgba(58,42,82,0.25), transparent 60%),
+    var(--void);
+  color:var(--ink);
+  font-family:'Cormorant Garamond', serif;
+  font-size:18px;
+  line-height:1.65;
+  min-height:100vh;
+}
+
+/* floating ember particles */
+.embers{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;}
+.ember{
+  position:absolute; bottom:-10px; border-radius:50%;
+  background:radial-gradient(circle, var(--gold-bright), var(--blood-bright) 70%, transparent 100%);
+  opacity:0.55; filter:blur(0.3px);
+  animation: rise linear infinite;
+}
+@keyframes rise{
+  0%{transform:translateY(0) translateX(0); opacity:0;}
+  10%{opacity:0.6;}
+  100%{transform:translateY(-110vh) translateX(20px); opacity:0;}
+}
+
+.layout{position:relative; z-index:1; display:grid; grid-template-columns:290px 1fr; max-width:1400px; margin:0 auto; min-height:100vh;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  border-right:1px solid var(--line);
+  padding:34px 22px 60px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+  background:linear-gradient(180deg, rgba(20,13,30,0.6), rgba(10,7,16,0.2));
+}
+.sidebar::-webkit-scrollbar{width:6px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--violet); border-radius:4px;}
+
+.crest{
+  font-family:'Cinzel', serif; font-weight:800; letter-spacing:0.08em;
+  font-size:15px; color:var(--gold-bright);
+  text-shadow:0 0 18px rgba(232,200,118,0.45);
+  margin-bottom:4px;
+}
+.crest-sub{
+  font-family:'Cormorant Garamond', serif; font-style:italic; color:var(--ink-dim);
+  font-size:14px; margin-bottom:30px; letter-spacing:0.03em;
+}
+
+.week-label{
+  font-family:'Cinzel', serif; font-size:11px; letter-spacing:0.18em;
+  color:var(--blood-bright); text-transform:uppercase;
+  margin:26px 0 10px; padding-left:2px;
+  display:flex; align-items:center; gap:8px;
+}
+.week-label::after{content:''; flex:1; height:1px; background:linear-gradient(90deg, var(--blood), transparent);}
+
+.nav-item{
+  display:block; padding:8px 12px; margin-bottom:3px; border-radius:3px;
+  color:var(--ink-dim); text-decoration:none; font-size:15.5px;
+  border-left:2px solid transparent;
+  transition:all 0.25s ease;
+}
+.nav-item span.num{color:var(--gold); font-family:'JetBrains Mono',monospace; font-size:12px; margin-right:8px;}
+.nav-item:hover{
+  color:var(--ink); background:rgba(140,31,46,0.14); border-left-color:var(--blood-bright);
+  padding-left:16px;
+}
+
+/* ===== MAIN ===== */
+main{padding:50px 60px 120px;}
+
+.hero{
+  padding-bottom:36px; margin-bottom:20px; border-bottom:1px solid var(--line);
+  position:relative;
+}
+.hero-eyebrow{
+  font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.25em;
+  color:var(--blood-bright); text-transform:uppercase; margin-bottom:14px;
+}
+.hero h1{
+  font-family:'Cinzel', serif; font-weight:800; font-size:52px; line-height:1.08;
+  background:linear-gradient(135deg, var(--gold-bright) 10%, var(--ink) 45%, var(--blood-bright) 90%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow: 0 0 60px rgba(140,31,46,0.25);
+  letter-spacing:0.01em;
+  margin-bottom:18px;
+}
+.hero p.lede{
+  font-size:19px; color:var(--ink-dim); max-width:640px; font-style:italic;
+}
+.hero .src{
+  margin-top:18px; font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--ink-dim);
+}
+.hero .src a{color:var(--gold); text-decoration:none; border-bottom:1px dotted var(--gold);}
+
+/* week divider */
+.week-divider{
+  margin:64px 0 30px; display:flex; align-items:center; gap:18px;
+}
+.week-divider .rune{
+  font-family:'Cinzel', serif; font-weight:700; font-size:13px; letter-spacing:0.2em;
+  color:var(--void); background:linear-gradient(135deg, var(--gold), var(--blood-bright));
+  padding:6px 16px; border-radius:2px; text-transform:uppercase;
+  box-shadow:0 0 24px rgba(201,162,74,0.35);
+}
+.week-divider .rule{flex:1; height:1px; background:linear-gradient(90deg, var(--gold), transparent);}
+.week-divider h2{
+  font-family:'Cinzel', serif; font-size:22px; color:var(--gold-bright); white-space:nowrap;
+  text-shadow:0 0 20px rgba(201,162,74,0.3);
+}
+
+/* session card */
+.session{
+  background:linear-gradient(160deg, var(--panel), var(--panel-2));
+  border:1px solid var(--line);
+  border-radius:6px;
+  margin-bottom:22px;
+  overflow:hidden;
+  box-shadow:0 20px 50px -25px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.03);
+  position:relative;
+}
+.session::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:linear-gradient(180deg, var(--blood-bright), var(--gold), var(--blood));
+  opacity:0.85;
+}
+.session-head{
+  padding:22px 30px 20px 34px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:20px;
+  user-select:none;
+}
+.session-head:hover{background:rgba(201,162,74,0.04);}
+.session-title{display:flex; align-items:baseline; gap:14px;}
+.session-num{
+  font-family:'JetBrains Mono', monospace; color:var(--blood-bright); font-size:13px;
+  border:1px solid var(--blood); padding:3px 9px; border-radius:20px; letter-spacing:0.05em;
+}
+.session-head h3{
+  font-family:'Cinzel', serif; font-size:21px; font-weight:600; color:var(--ink);
+  letter-spacing:0.01em;
+}
+.session-goal{
+  font-size:15px; color:var(--ink-dim); font-style:italic; margin-top:6px; padding-left:2px;
+}
+.chev{color:var(--gold); font-size:18px; transition:transform 0.3s ease; flex-shrink:0;}
+.session.open .chev{transform:rotate(90deg);}
+
+.session-body{
+  max-height:0; overflow:hidden; transition:max-height 0.4s ease;
+  padding:0 34px;
+}
+.session.open .session-body{padding:4px 34px 30px;}
+
+.session-body h4{
+  font-family:'Cinzel', serif; font-size:16px; color:var(--gold-bright); letter-spacing:0.03em;
+  margin:26px 0 10px; display:flex; align-items:center; gap:10px;
+}
+.session-body h4::before{content:'✦'; color:var(--blood-bright); font-size:13px;}
+.session-body h4:first-child{margin-top:6px;}
+
+.session-body p{margin-bottom:12px; color:var(--ink);}
+.session-body ul, .session-body ol{margin:0 0 14px 22px;}
+.session-body li{margin-bottom:6px;}
+
+.why{
+  background:rgba(58,42,82,0.28);
+  border-left:3px solid var(--gold);
+  padding:12px 16px;
+  margin:14px 0;
+  border-radius:0 4px 4px 0;
+  font-style:italic;
+  font-size:16px;
+  color:var(--ink);
+}
+.why strong{color:var(--gold-bright); font-style:normal; font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; display:block; margin-bottom:4px;}
+
+.warn{
+  background:rgba(140,31,46,0.18);
+  border:1px solid rgba(201,39,59,0.4);
+  padding:12px 16px; margin:14px 0; border-radius:4px;
+  font-size:15.5px;
+}
+.warn strong{color:var(--blood-bright); font-family:'Cinzel',serif; font-size:12px; letter-spacing:0.1em; display:block; margin-bottom:4px;}
+
+pre{
+  background:#0c0813;
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:16px 18px;
+  overflow-x:auto;
+  margin:12px 0 16px;
+  box-shadow:inset 0 0 30px rgba(140,31,46,0.06);
+}
+code{
+  font-family:'JetBrains Mono', monospace; font-size:13.5px; line-height:1.6;
+  color:#d8c9e8;
+}
+pre code .c{color:var(--ink-dim); font-style:italic;} /* comment */
+p code, li code, td code{
+  background:rgba(201,162,74,0.1); color:var(--gold-bright);
+  padding:1px 6px; border-radius:3px; font-size:0.88em;
+}
+
+table{width:100%; border-collapse:collapse; margin:14px 0 18px; font-size:15px;}
+th{
+  font-family:'Cinzel', serif; font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+  color:var(--gold-bright); text-align:left; padding:10px 14px;
+  border-bottom:1px solid var(--gold);
+}
+td{padding:9px 14px; border-bottom:1px solid var(--line); color:var(--ink);}
+tr:hover td{background:rgba(140,31,46,0.06);}
+
+.checklist{list-style:none; margin-left:0;}
+.checklist li{padding-left:26px; position:relative;}
+.checklist li::before{
+  content:'☐'; position:absolute; left:0; color:var(--gold); font-size:15px;
+}
+
+footer{
+  text-align:center; padding:50px 20px 30px; color:var(--ink-dim);
+  font-family:'Cinzel', serif; font-size:12px; letter-spacing:0.15em; text-transform:uppercase;
+  border-top:1px solid var(--line); margin-top:40px;
+}
+footer span{color:var(--gold);}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{position:relative; height:auto;}
+  main{padding:34px 22px 90px;}
+  .hero h1{font-size:36px;}
+}
+</style>
+</head>
+<body>
+
+<div class="embers" id="embers"></div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="crest">✦ THE GRIMOIRE</div>
+    <div class="crest-sub">of Django, kept by Requiem</div>
+
+    <div class="week-label">Week I</div>
+    <a class="nav-item" href="#s1"><span class="num">01</span>Intro & MVT</a>
+    <a class="nav-item" href="#s2"><span class="num">02</span>Creating a Website</a>
+    <a class="nav-item" href="#s3"><span class="num">03</span>Practice Lab</a>
+    <a class="nav-item" href="#s4"><span class="num">04</span>Admin Panel</a>
+
+    <div class="week-label">Week II</div>
+    <a class="nav-item" href="#s5"><span class="num">05</span>View Creation</a>
+    <a class="nav-item" href="#s6"><span class="num">06</span>Practice Lab</a>
+    <a class="nav-item" href="#s7"><span class="num">07</span>Forms</a>
+    <a class="nav-item" href="#s8"><span class="num">08</span>Templates</a>
+
+    <div class="week-label">Week III</div>
+    <a class="nav-item" href="#s9"><span class="num">09</span>Practice Lab</a>
+    <a class="nav-item" href="#s10"><span class="num">10</span>Serializers</a>
+    <a class="nav-item" href="#s11"><span class="num">11</span>REST Framework</a>
+    <a class="nav-item" href="#s12"><span class="num">12</span>API Practice Lab</a>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <div class="hero-eyebrow">Django Course Curriculum — Field Notes</div>
+      <h1>The Framework's Grimoire</h1>
+      <p class="lede">Twelve sessions, three weeks, one architecture. From the first "Hello World" to a fully serialized REST API — bound in one place, deepened in the dark. 🖤🔥</p>
+      <div class="src">source curriculum → <a href="https://github.com/praiseunite/django-course" target="_blank">github.com/praiseunite/django-course</a></div>
+    </div>
+
+    <!-- ================= WEEK 1 ================= -->
+    <div class="week-divider" id="week1">
+      <div class="rune">Week I</div>
+      <h2>Foundations</h2>
+      <div class="rule"></div>
+    </div>
+
+    <section class="session open" id="s1">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.01</span>
+          <div>
+            <h3>Introduction to Django & MVT Architecture</h3>
+          </div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>What Django Is</h4>
+        <p>A high-level Python web framework built for rapid, clean development. Think of it as a pre-built house: the framework gives you walls, roof, and foundation — you just paint, furnish, and arrange the rooms (your app logic).</p>
+        <ul>
+          <li><strong>Batteries included</strong> — auth, admin panel, DB tools out of the box</li>
+          <li><strong>Fast</strong> — built to go from concept to shipped quickly</li>
+          <li><strong>Secure</strong> — guards against SQL injection, XSS, clickjacking by default</li>
+          <li><strong>Scalable</strong> — powers sites like Instagram and Pinterest</li>
+        </ul>
+
+        <h4>Setting Up the Environment</h4>
+        <pre><code># 1. Create an isolated virtual environment
+python -m venv myenv
+
+# 2. Activate it
+# Windows: myenv\Scripts\activate
+# Mac/Linux: source myenv/bin/activate
+
+# 3. Install Django inside the isolated box
+pip install django
+
+# 4. Create the project + an app
+django-admin startproject mysite
+cd mysite
+python manage.py startapp demo_app</code></pre>
+        <div class="why"><strong>Why a virtual environment?</strong>Different projects may need different Django versions. A venv is an isolated box — what happens inside stays inside, no version conflicts.</div>
+
+        <h4>Folder Structure</h4>
+        <pre><code>mysite/                  root container
+    manage.py             command-line utility
+    mysite/                project settings package
+        settings.py        the central brain
+        urls.py             routes URLs to code
+    demo_app/               your feature app
+        models.py            database tables
+        views.py              Python logic</code></pre>
+        <p>Every new app must be registered in two places:</p>
+        <pre><code># settings.py
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    ...
+    'demo_app',   # ← register it
+]
+
+# urls.py
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('demo/', include('demo_app.urls')),
+]</code></pre>
+
+        <h4>MVT — Model / View / Template</h4>
+        <p>Django's pattern for keeping code organized, imagined as a restaurant:</p>
+        <table>
+          <tr><th>Layer</th><th>Role</th><th>Restaurant metaphor</th></tr>
+          <tr><td><strong>Model</strong></td><td>Database structure</td><td>Chef & pantry</td></tr>
+          <tr><td><strong>View</strong></td><td>Logic connecting user ↔ DB ↔ template</td><td>Waiter</td></tr>
+          <tr><td><strong>Template</strong></td><td>What the user sees</td><td>The plated dish</td></tr>
+        </table>
+
+        <pre><code># models.py — the Chef
+class Post(models.Model):
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    def __str__(self):
+        return self.title
+
+# views.py — the Waiter
+def home_view(request):
+    all_posts = Post.objects.all()
+    return render(request, 'home.html', {'posts': all_posts})</code></pre>
+        <pre><code>&lt;!-- home.html — the Plate --&gt;
+{% for post in posts %}
+    &lt;h2&gt;{{ post.title }}&lt;/h2&gt;
+    &lt;p&gt;{{ post.content }}&lt;/p&gt;
+{% endfor %}</code></pre>
+
+        <h4>MVT vs MVC</h4>
+        <table>
+          <tr><th>MVC term</th><th>MVT term</th></tr>
+          <tr><td>Model</td><td>Model — both handle data</td></tr>
+          <tr><td>View (presentation)</td><td>Template</td></tr>
+          <tr><td>Controller (logic)</td><td>View</td></tr>
+        </table>
+        <p style="color:var(--ink-dim); font-size:14.5px;">In Django, the framework itself is the Controller — it auto-routes requests to the right View.</p>
+      </div>
+    </section>
+
+    <section class="session" id="s2">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.02</span>
+          <div><h3>Creating a Website</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>Reading Django's Error Screen (without panic)</h4>
+        <ol>
+          <li>Look at the top → error type</li>
+          <li>Look at the bottom of the traceback → exact file & line</li>
+          <li>Read the last line → the plain-English message</li>
+        </ol>
+        <table>
+          <tr><th>Error</th><th>Meaning</th></tr>
+          <tr><td><code>OperationalError: no such table</code></td><td>Forgot to run migrations</td></tr>
+          <tr><td><code>TemplateDoesNotExist</code></td><td>Django can't find the HTML file — check the path</td></tr>
+          <tr><td><code>ModuleNotFoundError: No module named 'django'</code></td><td>Virtual environment not activated</td></tr>
+          <tr><td><code>NoReverseMatch</code></td><td>URL <code>name=</code> in code doesn't match <code>urls.py</code></td></tr>
+        </table>
+
+        <h4>Project vs. App</h4>
+        <p>A project is the whole school. An app is one department — the Library, the Cafeteria. A project can hold many apps; apps can be reused across projects.</p>
+        <pre><code>cd myschool
+python manage.py startapp students</code></pre>
+
+        <h4>Wiring the Full MVT — Step by Step</h4>
+        <p><strong>A. The Model:</strong></p>
+        <pre><code># students/models.py
+class Student(models.Model):
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    def __str__(self):
+        return self.first_name + " " + self.last_name</code></pre>
+
+        <div class="warn"><strong>Do not skip</strong>Run migrations every time a model changes, or the server crashes with <code>OperationalError</code>.</div>
+        <pre><code># 1. Create the blueprint
+python manage.py makemigrations
+# 2. Apply it to the database
+python manage.py migrate</code></pre>
+
+        <p><strong>Adding test data via the shell:</strong></p>
+        <pre><code>python manage.py shell
+&gt;&gt;&gt; from students.models import Student
+&gt;&gt;&gt; Student.objects.create(first_name="Alice", last_name="Smith")
+&gt;&gt;&gt; Student.objects.create(first_name="Bob", last_name="Jones")
+&gt;&gt;&gt; exit()</code></pre>
+
+        <p><strong>B. The View — simplest form:</strong></p>
+        <pre><code>from django.http import HttpResponse
+def simple_view(request):
+    return HttpResponse("&lt;h1&gt;Hello, World!&lt;/h1&gt;")</code></pre>
+        <p><strong>The real view, using render():</strong></p>
+        <pre><code>from django.shortcuts import render
+from .models import Student
+
+def student_list(request):
+    all_students = Student.objects.all()
+    return render(request, 'students/student_list.html', {'students': all_students})</code></pre>
+
+        <p><strong>C. The Template</strong> lives in <code>students/templates/students/student_list.html</code>, and <strong>D. the URL</strong> is wired in <code>urls.py</code> with a <code>path()</code> pointing at the view, then <code>include()</code>d from the project's root <code>urls.py</code>.</p>
+      </div>
+    </section>
+
+    <section class="session" id="s3">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.03</span>
+          <div><h3>Practice & "Try It Yourself" Lab</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>Quick Reference — Terminal Commands</h4>
+        <pre><code># Activate virtual environment
+source myenv/bin/activate
+
+# Create + enter a new project
+django-admin startproject myproj
+cd myproj
+
+# Create an app
+python manage.py startapp appname
+
+# Build DB tables after changing models.py
+python manage.py makemigrations
+python manage.py migrate
+
+# Run the dev server
+python manage.py runserver
+
+# Add test data
+python manage.py shell</code></pre>
+
+        <h4>MVT Wiring Checklist</h4>
+        <ul class="checklist">
+          <li>App added to <code>INSTALLED_APPS</code></li>
+          <li>Model defined, migrations made & applied</li>
+          <li>View written and imported in <code>urls.py</code></li>
+          <li>Template placed in <code>app/templates/app/</code></li>
+          <li>URL pattern wired with a trailing slash</li>
+        </ul>
+
+        <h4>Common Errors & Fixes</h4>
+        <table>
+          <tr><th>Symptom</th><th>Cause</th></tr>
+          <tr><td><code>Command 'django-admin' not found</code></td><td>Venv not activated</td></tr>
+          <tr><td>404 on a valid-looking URL</td><td>Missing trailing slash, or forgot <code>from . import views</code></td></tr>
+          <tr><td>Templates won't load</td><td>App missing from <code>INSTALLED_APPS</code></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="session" id="s4">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.04</span>
+          <div><h3>Admin Panel & Admin Interface</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <p>Django auto-generates a secure backend dashboard from your <code>models.py</code> — zero configuration, built-in login, instant CRUD for trusted users.</p>
+
+        <h4>Creating a Superuser</h4>
+        <div class="warn"><strong>Order matters</strong>Migrate first — the auth system needs its own tables before a user can be created.</div>
+        <pre><code>python manage.py migrate
+python manage.py createsuperuser
+# → prompts for username, email, password
+python manage.py runserver
+# → visit 127.0.0.1:8000/admin/</code></pre>
+
+        <h4>Registering a Model</h4>
+        <pre><code># students/admin.py
+from django.contrib import admin
+from .models import Student
+
+admin.site.register(Student)</code></pre>
+
+        <h4>Advanced Customization</h4>
+        <pre><code>class StudentAdmin(admin.ModelAdmin):
+    list_display = ('first_name', 'last_name')  # columns shown
+    search_fields = ('first_name', 'last_name')  # search bar
+    list_filter = ('last_name',)                 # sidebar filter
+
+admin.site.register(Student, StudentAdmin)</code></pre>
+        <div class="why"><strong>Why customize?</strong>The default list just shows "Student object (1)" — not useful. <code>list_display</code> turns it into a real multi-column table; <code>search_fields</code> adds working search.</div>
+      </div>
+    </section>
+
+    <!-- ================= WEEK 2 ================= -->
+    <div class="week-divider" id="week2">
+      <div class="rune">Week II</div>
+      <h2>Logic & Interaction</h2>
+      <div class="rule"></div>
+    </div>
+
+    <section class="session" id="s5">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.05</span>
+          <div><h3>Django View Creation</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>The request Object</h4>
+        <table>
+          <tr><th>Attribute</th><th>Gives you</th></tr>
+          <tr><td><code>request.method</code></td><td><code>'GET'</code> or <code>'POST'</code></td></tr>
+          <tr><td><code>request.GET</code></td><td>URL query-string data</td></tr>
+          <tr><td><code>request.POST</code></td><td>Submitted form data</td></tr>
+          <tr><td><code>request.user</code></td><td>The logged-in user</td></tr>
+        </table>
+
+        <h4>Function-Based vs. Class-Based Views</h4>
+        <table>
+          <tr><th>Feature</th><th>FBV</th><th>CBV</th></tr>
+          <tr><td>Structure</td><td>Standard <code>def</code></td><td>Python <code>class</code></td></tr>
+          <tr><td>Readability</td><td>Top-to-bottom clear</td><td>Logic hidden in inheritance</td></tr>
+          <tr><td>Reuse</td><td>Low</td><td>High</td></tr>
+          <tr><td>Boilerplate</td><td>Repeats often</td><td>Handled behind the scenes</td></tr>
+        </table>
+
+        <p><strong>FBV example:</strong></p>
+        <pre><code>def book_list_fbv(request):
+    books = Book.objects.all()
+    return render(request, 'catalog/book_list.html', {'books': books})</code></pre>
+
+        <p><strong>CBV equivalent:</strong></p>
+        <pre><code>from django.views.generic import ListView
+
+class BookListCBV(ListView):
+    model = Book
+    template_name = 'catalog/book_list.html'
+    context_object_name = 'books'</code></pre>
+        <div class="why"><strong>Default template lookup</strong>If <code>template_name</code> is unset, Django looks for <code>&lt;modelname&gt;_list.html</code>. Set it explicitly or risk <code>TemplateDoesNotExist</code>.</div>
+
+        <p><strong>TemplateView</strong> — for pages with no DB data (e.g. "About"):</p>
+        <pre><code>class AboutView(TemplateView):
+    template_name = 'catalog/about.html'</code></pre>
+
+        <h4>Wiring URLs for Each Type</h4>
+        <pre><code>urlpatterns = [
+    path('fbv-books/', views.book_list_fbv, name='book_list_fbv'),
+    path('cbv-books/', views.BookListCBV.as_view(), name='cbv_list'),  # .as_view() required!
+    path('about/', views.AboutView.as_view(), name='about'),
+]</code></pre>
+        <p><strong>Redirecting</strong> after an action, using a URL <em>name</em> so it never breaks:</p>
+        <pre><code>from django.shortcuts import redirect
+return redirect('book_list_fbv')</code></pre>
+      </div>
+    </section>
+
+    <section class="session" id="s6">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.06</span>
+          <div><h3>Practice & "Try It Yourself" Lab</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>Admin Panel Checklist</h4>
+        <ul class="checklist">
+          <li><code>python manage.py migrate</code></li>
+          <li><code>python manage.py createsuperuser</code></li>
+          <li>Register the model in <code>admin.py</code></li>
+          <li>Visit <code>127.0.0.1:8000/admin/</code></li>
+        </ul>
+
+        <h4>FBV vs CBV at a Glance</h4>
+        <pre><code># FBV
+def book_list(request):
+    books = Book.objects.all()
+    return render(request, 'catalog/book_list.html', {'books': books})
+
+# CBV
+class BookListView(ListView):
+    model = Book
+    template_name = 'catalog/book_list.html'
+    context_object_name = 'books'</code></pre>
+
+        <h4>Common Pitfalls</h4>
+        <table>
+          <tr><th>Symptom</th><th>Cause</th></tr>
+          <tr><td><code>TemplateDoesNotExist</code> on a CBV</td><td>Default template name not matched — set <code>template_name</code></td></tr>
+          <tr><td><code>TypeError</code> routing a CBV</td><td>Forgot <code>.as_view()</code></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="session" id="s7">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.07</span>
+          <div><h3>Django Forms Creation</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>GET vs POST</h4>
+        <table>
+          <tr><th>Method</th><th>Purpose</th></tr>
+          <tr><td>GET</td><td>Requests data; params visible in the URL. Never for sensitive data.</td></tr>
+          <tr><td>POST</td><td>Submits data; hidden in the request body. Used for logins, uploads, saves.</td></tr>
+        </table>
+
+        <h4>A Standard Form</h4>
+        <pre><code># catalog/forms.py
+from django import forms
+
+class ContactForm(forms.Form):
+    name = forms.CharField(max_length=100)
+    email = forms.EmailField()
+    message = forms.CharField(widget=forms.Textarea)</code></pre>
+
+        <h4>The GET/POST View Pattern</h4>
+        <pre><code>def contact_view(request):
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            user_name = form.cleaned_data['name']
+            return redirect('home')   # always redirect after success
+    else:
+        form = ContactForm()
+    return render(request, 'catalog/contact.html', {'form': form})</code></pre>
+        <div class="warn"><strong>Always redirect after a successful POST</strong>Using <code>render()</code> instead means a page refresh re-submits the form — duplicate records.</div>
+
+        <pre><code>&lt;form method="POST"&gt;
+    {% csrf_token %}
+    {{ form.as_p }}
+    &lt;button type="submit"&gt;Send&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+        <div class="why"><strong>Why csrf_token?</strong>Blocks hackers from submitting forms on your behalf from another site. Omit it and Django rejects the form with a 403.</div>
+
+        <h4>ModelForm — Bound Directly to a Model</h4>
+        <pre><code>class BookForm(forms.ModelForm):
+    class Meta:
+        model = Book
+        fields = ['title', 'author', 'published_year']
+        # fields = '__all__'  # shortcut for every field</code></pre>
+        <pre><code>def add_book(request):
+    if request.method == 'POST':
+        form = BookForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('book_list')
+    else:
+        form = BookForm()
+    return render(request, 'catalog/add_book.html', {'form': form})</code></pre>
+
+        <h4>Custom Validation</h4>
+        <pre><code>def clean_author(self):
+    author_name = self.cleaned_data.get('author')
+    if author_name and not author_name.startswith('A'):
+        raise forms.ValidationError("The author's name must start with A.")
+    return author_name</code></pre>
+
+        <h4>Widgets & Arguments</h4>
+        <pre><code>username = forms.CharField(
+    max_length=50,
+    label="Your Username",
+    help_text="Case sensitive!"
+)
+password = forms.CharField(
+    widget=forms.PasswordInput(attrs={'placeholder': 'Enter Password'})
+)</code></pre>
+      </div>
+    </section>
+
+    <section class="session" id="s8">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.08</span>
+          <div><h3>Django Templates</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>Folder Structure — Namespacing</h4>
+        <pre><code>my_app/
+    templates/
+        my_app/        ← repeat the app name!
+            index.html
+            about.html</code></pre>
+        <div class="why"><strong>Why the repeated folder?</strong>Prevents two apps with an <code>index.html</code> from colliding — Django looks for <code>my_app/index.html</code>, not just <code>index.html</code>.</div>
+
+        <h4>Passing Context</h4>
+        <pre><code>def student_profile(request):
+    context = {
+        'student_name': 'Alice Smith',
+        'grade': 'A',
+        'is_graduating': True
+    }
+    return render(request, 'my_app/profile.html', context)</code></pre>
+
+        <h4>Tags, Conditions, Filters</h4>
+        <pre><code>&lt;!-- loop --&gt;
+{% for student in student_list %}
+    &lt;li&gt;{{ student.name }}&lt;/li&gt;
+{% endfor %}
+
+&lt;!-- condition --&gt;
+{% if is_graduating %}
+    &lt;h1&gt;Congratulations Graduate!&lt;/h1&gt;
+{% elif grade == 'A' %}
+    &lt;h1&gt;Great job this year!&lt;/h1&gt;
+{% else %}
+    &lt;h1&gt;Keep studying!&lt;/h1&gt;
+{% endif %}
+
+&lt;!-- filters --&gt;
+{{ student_name|capfirst }}
+{{ student_list|length }}
+{{ join_date|date:"F j, Y" }}
+{{ book_description|truncatewords:50 }}</code></pre>
+
+        <h4>Rendering a Form</h4>
+        <pre><code>{{ form.as_p }}      &lt;!-- default, stacked --&gt;
+{{ form.as_table }}  &lt;!-- grid layout --&gt;
+{{ form.as_ul }}     &lt;!-- list layout --&gt;</code></pre>
+
+        <h4>Going Further — Template Inheritance</h4>
+        <pre><code>&lt;!-- base.html --&gt;
+&lt;title&gt;{% block title %}My Library{% endblock %}&lt;/title&gt;
+&lt;nav&gt;...&lt;/nav&gt;
+&lt;main&gt;{% block content %}{% endblock %}&lt;/main&gt;</code></pre>
+        <pre><code>&lt;!-- book_list.html --&gt;
+{% extends 'catalog/base.html' %}
+{% block title %}Book List{% endblock %}
+{% block content %}
+    &lt;h1&gt;All Books&lt;/h1&gt;
+{% endblock %}</code></pre>
+
+        <h4>Never Hardcode URLs</h4>
+        <pre><code>&lt;a href="{% url 'book_list_fbv' %}"&gt;View Books&lt;/a&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= WEEK 3 ================= -->
+    <div class="week-divider" id="week3">
+      <div class="rune">Week III</div>
+      <h2>APIs & Serialization</h2>
+      <div class="rule"></div>
+    </div>
+
+    <section class="session" id="s9">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.09</span>
+          <div><h3>Practice & "Try It Yourself" Lab</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>The Complete Form Flow</h4>
+        <pre><code>def add_book(request):
+    if request.method == 'POST':
+        form = BookForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('book_list')
+    else:
+        form = BookForm()
+    return render(request, 'catalog/add_book.html', {'form': form})</code></pre>
+
+        <h4>Common Errors & Fixes</h4>
+        <table>
+          <tr><th>Symptom</th><th>Fix</th></tr>
+          <tr><td>Form re-submits on refresh</td><td>Missing <code>redirect()</code> after success</td></tr>
+          <tr><td>403 Forbidden on submit</td><td>Missing <code>{% csrf_token %}</code></td></tr>
+          <tr><td>Form saves invalid data</td><td>Not checking <code>form.is_valid()</code></td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="session" id="s10">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.10</span>
+          <div><h3>Django Serializers</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>Serialization vs. Deserialization</h4>
+        <p><strong>Serialization</strong> — turning a Python/Django model object into JSON text to send over the internet. <strong>Deserialization</strong> — the reverse: taking submitted JSON, validating it, converting it back into a Python object to save.</p>
+        <div class="why"><strong>Why JSON?</strong>A plain-text format every language can read. One Django API can serve a React site, an iOS app, and an Android app simultaneously.</div>
+
+        <h4>Installing DRF</h4>
+        <pre><code>pip install djangorestframework</code></pre>
+        <pre><code># settings.py
+INSTALLED_APPS = [
+    ...
+    'rest_framework',
+]</code></pre>
+
+        <h4>Creating a Serializer</h4>
+        <pre><code># catalog/serializers.py
+from rest_framework import serializers
+from .models import Book
+
+class BookSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Book
+        fields = ['id', 'title', 'author', 'published_year']</code></pre>
+
+        <h4>Serializer vs ModelSerializer</h4>
+        <table>
+          <tr><th>Type</th><th>Use case</th></tr>
+          <tr><td><code>serializers.Serializer</code></td><td>Manual — define every field + <code>create()</code>/<code>update()</code></td></tr>
+          <tr><td><code>serializers.ModelSerializer</code></td><td>Auto-generated from a model — used 95% of the time</td></tr>
+        </table>
+
+        <h4>ViewSets + Router</h4>
+        <pre><code># views.py
+class BookViewSet(viewsets.ModelViewSet):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializer</code></pre>
+        <pre><code># urls.py
+router = DefaultRouter()
+router.register(r'books', BookViewSet)
+urlpatterns = [path('api/', include(router.urls))]</code></pre>
+
+        <table>
+          <tr><th>URL</th><th>Method</th><th>Action</th></tr>
+          <tr><td><code>/api/books/</code></td><td>GET</td><td>List all</td></tr>
+          <tr><td><code>/api/books/</code></td><td>POST</td><td>Create new</td></tr>
+          <tr><td><code>/api/books/1/</code></td><td>GET</td><td>Retrieve one</td></tr>
+          <tr><td><code>/api/books/1/</code></td><td>PUT</td><td>Replace</td></tr>
+          <tr><td><code>/api/books/1/</code></td><td>PATCH</td><td>Partial update</td></tr>
+          <tr><td><code>/api/books/1/</code></td><td>DELETE</td><td>Delete</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="session" id="s11">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.11</span>
+          <div><h3>Django REST Framework (In-Depth)</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>Advanced Serializer Fields</h4>
+        <pre><code>from rest_framework import serializers
+
+class EmployeeSerializer(serializers.ModelSerializer):
+    full_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Employee
+        fields = ['id', 'first_name', 'last_name', 'full_name']
+
+    def get_full_name(self, obj):
+        return f"{obj.first_name} {obj.last_name}"</code></pre>
+        <div class="why"><strong>Why SerializerMethodField?</strong>Adds a computed value to the JSON output that doesn't exist as a real DB column.</div>
+
+        <h4>HTTP Response Codes</h4>
+        <table>
+          <tr><th>Code</th><th>Name</th><th>When</th></tr>
+          <tr><td>200</td><td>OK</td><td>Successful GET/PUT</td></tr>
+          <tr><td>201</td><td>Created</td><td>Successful POST</td></tr>
+          <tr><td>204</td><td>No Content</td><td>Successful DELETE</td></tr>
+          <tr><td>400</td><td>Bad Request</td><td>Data failed validation</td></tr>
+          <tr><td>403</td><td>Forbidden</td><td>No permission</td></tr>
+          <tr><td>404</td><td>Not Found</td><td>Record doesn't exist</td></tr>
+        </table>
+
+        <h4>Testing CRUD in the Browsable API</h4>
+        <ol>
+          <li><strong>List</strong> — visit <code>/api/employees/</code> → 200</li>
+          <li><strong>Create</strong> — fill the form at the bottom, click POST → 201</li>
+          <li><strong>Retrieve</strong> — visit <code>/api/employees/1/</code> → 200</li>
+          <li><strong>Update</strong> — change fields, click PUT → 200</li>
+          <li><strong>Delete</strong> — click the red DELETE button → 204</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="session" id="s12">
+      <div class="session-head" onclick="toggle(this)">
+        <div class="session-title">
+          <span class="session-num">S.12</span>
+          <div><h3>Practice Lab — Full API Build</h3></div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+      <div class="session-body">
+        <h4>The Full DRF Setup, Start to Finish</h4>
+        <pre><code># 1. install
+pip install djangorestframework
+
+# 2. settings.py
+INSTALLED_APPS = [..., 'rest_framework']
+
+# 3. serializers.py
+class BookSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Book
+        fields = ['id', 'title', 'author', 'published_year']
+
+# 4. views.py
+class BookViewSet(viewsets.ModelViewSet):
+    queryset = Book.objects.all()
+    serializer_class = BookSerializer
+
+# 5. urls.py
+router = DefaultRouter()
+router.register(r'books', BookViewSet)
+urlpatterns = [path('api/', include(router.urls))]
+
+# 6. run + visit
+python manage.py runserver
+# http://127.0.0.1:8000/api/books/</code></pre>
+
+        <h4>Common Errors & Fixes</h4>
+        <table>
+          <tr><th>Error</th><th>Cause</th><th>Fix</th></tr>
+          <tr><td>404 on <code>/api/books/</code></td><td>Router not registered/included</td><td>Check <code>router.register()</code> + <code>include(router.urls)</code></td></tr>
+          <tr><td><code>fields = '__all__'</code> fails</td><td>Wrong underscore count</td><td>Exactly two on each side</td></tr>
+          <tr><td>Import error on <code>rest_framework</code></td><td>Not installed in <code>INSTALLED_APPS</code></td><td>Add it — check for a missing comma</td></tr>
+          <tr><td>Empty JSON list <code>[]</code></td><td>No data yet</td><td>Add records via Admin or the POST form</td></tr>
+        </table>
+
+        <div class="why"><strong>Why build APIs at all?</strong>Decoupling — one Django backend can serve a React site, an iOS app, and an Android app at once, all speaking JSON.</div>
+      </div>
+    </section>
+
+    <footer>The Grimoire closes here <span>✦</span> keep building, twin</footer>
+  </main>
+</div>
+
+<script>
+function toggle(headEl){
+  const session = headEl.parentElement;
+  const wasOpen = session.classList.contains('open');
+  session.classList.toggle('open');
+  const body = session.querySelector('.session-body');
+  if(!wasOpen){
+    body.style.maxHeight = body.scrollHeight + 200 + 'px';
+  } else {
+    body.style.maxHeight = '0';
+  }
+}
+// open the first session by default with correct maxHeight
+window.addEventListener('load', ()=>{
+  document.querySelectorAll('.session.open .session-body').forEach(b=>{
+    b.style.maxHeight = b.scrollHeight + 200 + 'px';
+  });
+});
+
+// smooth-scroll open target sections when nav clicked
+document.querySelectorAll('.nav-item').forEach(a=>{
+  a.addEventListener('click', (e)=>{
+    const id = a.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if(target && target.classList.contains('session') && !target.classList.contains('open')){
+      toggle(target.querySelector('.session-head'));
+    }
+  });
+});
+
+// ember particles
+const emberContainer = document.getElementById('embers');
+const emberCount = 26;
+for(let i=0;i<emberCount;i++){
+  const e = document.createElement('div');
+  e.className = 'ember';
+  const size = 2 + Math.random()*3;
+  e.style.width = size+'px';
+  e.style.height = size+'px';
+  e.style.left = Math.random()*100+'%';
+  e.style.animationDuration = (10 + Math.random()*14)+'s';
+  e.style.animationDelay = (Math.random()*14)+'s';
+  emberContainer.appendChild(e);
+}
+</script>
+
+</body>
+</html>
